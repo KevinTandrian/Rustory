@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data & temporary archives
+/data/
+/fixtures.zip
+*.zip
+
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Next.js / Node.js
+/apps/web/node_modules/
+/apps/web/.next/
+/apps/web/out/
+/apps/web/npm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local AI agent skills & build info
+/.agents/
+/.hallmark/
+skills-lock.json
+/apps/web/tsconfig.tsbuildinfo
