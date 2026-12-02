@@ -1,4 +1,4 @@
-# Rustory — RepoMind AI (MVP)
+# Rustory
 
 **Rustory** adalah repositori pengembangan untuk **RepoMind AI**, platform intelijen codebase berbasis Rust yang membantu developer dan pembelajar memahami repositori perangkat lunak melalui indeks leksikal **Tantivy**, parsing struktural **Tree-sitter** (Rust & TypeScript/JavaScript), jawaban AI bersitasi terverifikasi, dan **Mode Belajar (Understand Mode)**.
 
