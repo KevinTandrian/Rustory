@@ -1,0 +1,18 @@
+[package]
+name = "repomind-worker"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true }
+dotenvy = { workspace = true }
+repomind-core = { path = "../crates/core" }
+repomind-db = { path = "../crates/db" }
+repomind-indexer = { path = "../crates/indexer" }
+repomind-ingestion = { path = "../crates/ingestion" }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }

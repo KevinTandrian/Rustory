@@ -1,0 +1,18 @@
+[package]
+name = "repomind-indexer"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+hex = { workspace = true }
+repomind-core = { path = "../core" }
+sha2 = { workspace = true }
+tantivy = { workspace = true }
+tree-sitter = { workspace = true }
+tree-sitter-javascript = { workspace = true }
+tree-sitter-rust = { workspace = true }
+tree-sitter-typescript = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.13"

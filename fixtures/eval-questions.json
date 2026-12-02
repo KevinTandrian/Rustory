@@ -1,0 +1,22 @@
+[
+  {
+    "id": "eval-1",
+    "question": "Bagaimana handle_incoming_request memproses permintaan masuk?",
+    "expected_path": "src/server.rs",
+    "expected_symbol": "handle_incoming_request",
+    "mode": "answer"
+  },
+  {
+    "id": "eval-2",
+    "question": "Jelaskan alur fetchStatus dan apa yang terjadi jika endpoint tidak diawali slash.",
+    "expected_path": "web/client.ts",
+    "expected_symbol": "fetchStatus",
+    "mode": "understand"
+  },
+  {
+    "id": "eval-3",
+    "question": "Di mana konfigurasi pembayaran Stripe atau billing didefinisikan?",
+    "expected_insufficient_evidence": true,
+    "mode": "answer"
+  }
+]
