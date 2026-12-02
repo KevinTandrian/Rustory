@@ -1,80 +1,109 @@
 # Rustory
 
-**Rustory** adalah repositori pengembangan untuk **RepoMind AI**, platform intelijen codebase berbasis Rust yang membantu developer dan pembelajar memahami repositori perangkat lunak melalui indeks leksikal **Tantivy**, parsing struktural **Tree-sitter** (Rust & TypeScript/JavaScript), jawaban AI bersitasi terverifikasi, dan **Mode Belajar (Understand Mode)**.
+Rustory membantu kamu memahami proyek kode yang belum familiar. Unggah repositori, cari file atau fungsi, lalu ajukan pertanyaan tentang cara kerja kodenya. Jawaban AI menyertakan rujukan file dan baris agar kamu bisa memeriksanya sendiri.
 
-> **Status Proyek:** Prototipe MVP untuk eksperimen lokal dan repositori uji kecil–menengah. Belum dirancang untuk menerima repositori privat di layanan online publik tanpa autentikasi dan *rate limiting* tambahan.
+**Mode Belajar** menjelaskan alur kode secara bertahap dan memberi pertanyaan untuk mengecek pemahaman.
 
-## Arsitektur & Teknologi
-- **Backend API (`backend/api`)**: Rust + Axum + Tokio, isolasi per sesi lokal (`x-session-id`) & `project_id`, serta validasi sitasi.
-- **Indexing Worker (`backend/worker`)**: Validasi & ekstraksi ZIP aman (anti *ZIP slip*, *symlink*, *ZIP bomb*), filter *secret* heuristik, parsing Tree-sitter, *chunking*, indexing Tantivy atomik per project, dan pembersihan retensi 24 jam.
-- **Database (`migrations/`)**: PostgreSQL untuk metadata (`projects`, `index_jobs`, `code_files`, `symbols`, `relations`, `code_chunks`, `conversations`, `messages`, `citations`). Isi source code **tidak** diduplikasi ke PostgreSQL.
-- **LLM Adapter (`backend/crates/llm`)**: `MockLlmProvider` (default untuk dev/tes tanpa biaya) dan `GeminiProvider` (membaca `GEMINI_API_KEY` dan `GEMINI_MODEL` via header `x-goog-api-key`).
-- **Frontend (`apps/web`)**: Next.js + TypeScript + React Flow.
+> **Status:** Prototipe untuk penggunaan lokal dan repositori uji. Belum ditujukan untuk menerima repositori privat melalui layanan online publik.
 
-## Batas Keamanan & Cakupan (MVP)
-- Maksimal ukuran ZIP: **25 MB**
-- Maksimal entri dalam ZIP: **2.000 entri**
-- Maksimal total ukuran hasil ekstrak: **100 MB**
-- Maksimal ukuran per file teks: **1 MB**
-- Tidak pernah mengeksekusi skrip, hook, atau build dari repositori yang diimpor.
-- Parsing simbol/relasi Tree-sitter saat ini hanya mendukung **Rust** dan **TypeScript/JavaScript**; bahasa teks lain diindeks sebagai teks biasa.
+## Fitur
 
-## Prasyarat
-- **Rust** (`rustup` + MSVC Build Tools di Windows)
-- **Docker Desktop** (untuk PostgreSQL 16)
-- **Node.js** 20+ & **npm**
+- Unggah repositori dalam format ZIP dan lihat status indexing.
+- Cari file, simbol, dan teks dalam kode.
+- Tanyakan cara kerja kode dan buka baris sumber yang dirujuk.
+- Pilih Mode Belajar atau Jawaban Ringkas.
+- Lihat peta hubungan file yang berhasil diekstrak.
+- Gunakan Mock Provider untuk pengembangan, atau Gemini API untuk jawaban AI.
 
-## Menjalankan Secara Lokal
+## Batas saat ini
 
-### 1. Siapkan Environment & PostgreSQL
-Di Windows Command Prompt (`cmd`):
+- Batas ZIP: 25 MB, maksimal 2.000 entri, dan maksimal 100 MB setelah diekstrak.
+- File teks di atas 1 MB dilewati.
+- Ekstraksi simbol dan relasi tersedia untuk Rust serta TypeScript/JavaScript. Bahasa lain tetap dapat dicari sebagai teks biasa.
+- File repositori yang diunggah tidak dijalankan.
+- File sumber disimpan sementara; kebijakan saat ini menetapkan retensi 24 jam.
+- Jangan gunakan untuk repositori privat di deployment publik sebelum autentikasi dan pembatasan akses disiapkan.
+
+## Teknologi
+
+Rust, Axum, Tokio, Tree-sitter, Tantivy, PostgreSQL, Next.js, TypeScript, dan React Flow. Gemini digunakan melalui adapter provider; Qdrant tidak diperlukan untuk menjalankan MVP saat ini.
+
+## Menjalankan secara lokal
+
+### Prasyarat
+
+- Rust dan toolchain yang sesuai dengan sistem operasi
+- Docker Desktop
+- Node.js 20 atau lebih baru dan npm
+- Di Windows, MSVC Build Tools
+
+### 1. Siapkan konfigurasi dan PostgreSQL
+
+Di Command Prompt Windows:
+
 ```cmd
 copy .env.example .env
 docker compose up -d
 ```
-*(Di Linux/macOS gunakan `cp .env.example .env`.)*
 
-Untuk mengaktifkan **Gemini API**, isi `.env`:
+Di Linux atau macOS:
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+Untuk memakai Gemini, isi konfigurasi berikut di `.env`:
+
 ```env
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-### 2. Jalankan Backend API & Worker (2 Terminal Terpisah)
-Terminal 1:
-```cmd
+Jangan commit file `.env` atau membagikan API key.
+
+### 2. Jalankan backend dan worker
+
+Jalankan masing-masing perintah di terminal terpisah:
+
+```bash
 cargo run --bin repomind-api
 ```
-Terminal 2:
-```cmd
+
+```bash
 cargo run --bin repomind-worker
 ```
 
-### 3. Jalankan Frontend (Terminal 3)
-```cmd
-cd apps\web
+### 3. Jalankan frontend
+
+```bash
+cd apps/web
 npm install
 npm run dev
 ```
-Buka `http://localhost:3000`.
+
+Buka [http://localhost:3000](http://localhost:3000).
 
 ## Pengujian
-```cmd
+
+```bash
 cargo test --workspace
 ```
-- `repomind-ingestion`: menguji pencegahan *ZIP slip*, pemfilteran `.env` / `node_modules`, dan batas arsip.
-- `repomind-indexer`: menguji ekstraksi simbol/impor Tree-sitter dan penulisan/pencarian Tantivy (termasuk query natural-language).
-- `repomind-llm`: menguji `validate_citations`, pemisahan struktur data vs fungsi, mode `deeper`, serta pencegahan klaim tanpa bukti.
 
-## Pelaporan Masalah & Kontribusi
-- Jangan menyertakan file `.env`, API key, atau repositori privat di dalam laporan issue atau pull request.
-- Laporkan bug atau kerentanan keamanan melalui tab **Issues** di repositori GitHub dengan menyertakan langkah reproduksi, versi OS, dan log error (yang sudah dibersihkan dari secret).
+Untuk pemeriksaan TypeScript:
 
-## Proses Rilis
-1. Pastikan `cargo test --workspace`, `cd apps\web && npx tsc --noEmit`, dan `npm audit` telah dijalankan.
-2. Pastikan `git status` bersih dari `.env`, folder `data/`, dan artefak build.
-3. Buat tag versi (mis. `v0.1.0-mvp`) dengan catatan perubahan (*changelog*) dan batas MVP yang jelas.
+```bash
+cd apps/web
+npx tsc --noEmit
+```
+
+## Privasi dan pelaporan masalah
+
+Saat fitur AI digunakan, potongan kode yang relevan dapat dikirim ke Gemini API. File yang dikecualikan dan batas pemindaian ditampilkan di aplikasi. Jangan unggah kode rahasia sebelum memahami alur datanya.
+
+Saat melaporkan masalah, hapus API key, file `.env`, data repositori privat, dan informasi sensitif dari log. Sertakan langkah untuk mengulang masalah dan pesan error yang sudah dibersihkan.
 
 ## Lisensi
-Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
+
+Rustory dirilis di bawah lisensi [MIT](LICENSE).
